@@ -10,12 +10,15 @@ import (
 )
 
 func main() {
+	repo := internal.NewRepo()
+	handler := internal.NewHandler(repo)
+
 	switch os.Args[1] {
 
 	// Args[0]  Args[1] Args[2]
 	// task-cli add     "description"
 	case "add":
-		fmt.Printf("Task added successfully (ID: %v)\n", internal.HandleAdd(os.Args[2]))
+		fmt.Printf("Task added successfully (ID: %v)\n", handler.HandleAdd(os.Args[2]))
 
 	// Args[0]  Args[1] Args[2] Args[3]
 	// task-cli update  1       "description"
@@ -24,7 +27,7 @@ func main() {
 		if err != nil {
 			log.Printf("strconv.Atoi err:\n%v", err)
 		}
-		internal.HandleUpdate(id, os.Args[3])
+		handler.HandleUpdate(id, os.Args[3])
 
 	// Args[0]  Args[1] Args[2]
 	// task-cli delete  1
@@ -33,7 +36,7 @@ func main() {
 		if err != nil {
 			log.Printf("strconv.Atoi err:\n%v", err)
 		}
-		internal.HandleDelete(id)
+		handler.HandleDelete(id)
 
 	// Args[0]  Args[1]          Args[2]
 	// task-cli mark-in-progress 1
@@ -42,7 +45,7 @@ func main() {
 		if err != nil {
 			log.Printf("strconv.Atoi err:\n%v", err)
 		}
-		internal.HandleMark(internal.InProgress, id)
+		handler.HandleMark(internal.InProgress, id)
 
 	// Args[0]  Args[1]   Args[2]
 	// task-cli mark-done 1
@@ -51,16 +54,16 @@ func main() {
 		if err != nil {
 			log.Printf("strconv.Atoi err:\n%v", err)
 		}
-		internal.HandleMark(internal.Done, id)
+		handler.HandleMark(internal.Done, id)
 
 	// Args[0]  Args[1] Args
 	// task-cli list    in-progress
 	case "list":
 		var tasks []internal.Task
 		if len(os.Args) == 2 {
-			tasks = internal.HandleListAll()
+			tasks = handler.HandleListAll()
 		} else {
-			tasks = internal.HandleListByStatus(internal.Status(os.Args[2]))
+			tasks = handler.HandleListByStatus(internal.Status(os.Args[2]))
 		}
 
 		bytes, err := json.MarshalIndent(tasks, "", "\t")

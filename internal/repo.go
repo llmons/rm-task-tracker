@@ -9,7 +9,19 @@ import (
 	"path/filepath"
 )
 
-func ReadTasks() ([]Task, error) {
+type Repo interface {
+	ReadTasks() ([]Task, error)
+	ReadTasksWithFp() (*os.File, []Task, error)
+	WriteTasksWithFp(fp *os.File, tasks []Task) error
+}
+
+type repo struct{}
+
+func NewRepo() Repo {
+	return &repo{}
+}
+
+func (_ *repo) ReadTasks() ([]Task, error) {
 	dir, err := os.Getwd()
 	if err != nil {
 		return nil, fmt.Errorf("os.Getwd err:\n%w", err)
@@ -36,7 +48,7 @@ func ReadTasks() ([]Task, error) {
 	return tasks, nil
 }
 
-func ReadTasksWithFp() (*os.File, []Task, error) {
+func (_ *repo) ReadTasksWithFp() (*os.File, []Task, error) {
 	dir, err := os.Getwd()
 	if err != nil {
 		return nil, nil, fmt.Errorf("os.Getwd err:\n%w", err)
@@ -75,7 +87,7 @@ func ReadTasksWithFp() (*os.File, []Task, error) {
 	return fp, tasks, nil
 }
 
-func WriteTasksWithFp(fp *os.File, tasks []Task) error {
+func (_ *repo) WriteTasksWithFp(fp *os.File, tasks []Task) error {
 	bytes, err := json.Marshal(tasks)
 	if err != nil {
 		return fmt.Errorf("json.Marshal err:\n%w", err)
